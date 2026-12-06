@@ -6,13 +6,13 @@
 
 **Difficulty:** Easy
 
-Given an integer array `a` sorted in non-decreasing order, return an array of the squares of each number, also sorted in non-decreasing order.
+Given an integer array `nums` sorted in non-decreasing order, return an array of the squares of each number, also sorted in non-decreasing order.
 
 ### Example
 
 **Input:**
 ```python
-a = [-4, -1, 0, 3, 10]
+nums = [-4, -1, 0, 3, 10]
 ```
 
 **Output:**
@@ -32,11 +32,11 @@ The squared values must be arranged in ascending order.
 
 ---
 
-## My Approach: Split, Square, Reverse, and Merge
+# Approach 1: Split, Square, Reverse, and Merge
 
 Instead of using the traditional two-pointer approach directly on the original array, I use a **split-and-merge approach**.
 
-### Algorithm
+## Algorithm
 
 1. Create two empty arrays:
    - `neg` — stores negative numbers.
@@ -67,93 +67,74 @@ Instead of using the traditional two-pointer approach directly on the original a
 
 9. Return the result array.
 
----
-
 ## Python Solution
 
 ```python
 class Solution:
-    def sortedSquares(self, a: list[int]) -> list[int]:
-        siz = len(a)
+    def sortedSquares(self, nums: list[int]) -> list[int]:
+        n = len(nums)
 
         neg = []
         pos = []
 
         # Step 1: Split negative and non-negative elements
-        for i in range(siz):
-            if a[i] < 0:
-                neg.append(a[i])
+        for num in nums:
+            if num < 0:
+                neg.append(num)
             else:
-                pos.append(a[i])
-
-        # Case 1: No negative elements
-        if len(neg) == 0:
-            for i in range(len(pos)):
-                pos[i] = pos[i] * pos[i]
-
-            return pos
-
-        # Case 2: No non-negative elements
-        if len(pos) == 0:
-            for i in range(len(neg)):
-                neg[i] = neg[i] * neg[i]
-
-            neg.reverse()
-            return neg
-
-        n = len(neg)
-        m = len(pos)
-
-        res = [0] * (n + m)
+                pos.append(num)
 
         # Step 2: Square negative elements
-        for i in range(n):
-            neg[i] = neg[i] * neg[i]
+        for i in range(len(neg)):
+            neg[i] = neg[i] ** 2
 
-        # Step 3: Reverse to make ascending order
+        # Step 3: Reverse negative array
         neg.reverse()
 
         # Step 4: Square non-negative elements
-        for i in range(m):
-            pos[i] = pos[i] * pos[i]
+        for i in range(len(pos)):
+            pos[i] = pos[i] ** 2
 
         # Step 5: Merge both sorted arrays
+        n = len(neg)
+        m = len(pos)
+
+        result = [0] * (n + m)
+
         i = 0
         j = 0
         index = 0
 
         while i < n and j < m:
             if neg[i] <= pos[j]:
-                res[index] = neg[i]
+                result[index] = neg[i]
                 i += 1
             else:
-                res[index] = pos[j]
+                result[index] = pos[j]
                 j += 1
 
             index += 1
 
         # Add remaining negative elements
         while i < n:
-            res[index] = neg[i]
+            result[index] = neg[i]
             i += 1
             index += 1
 
         # Add remaining non-negative elements
         while j < m:
-            res[index] = pos[j]
+            result[index] = pos[j]
             j += 1
             index += 1
 
-        return res
+        return result
 ```
-
----
 
 ## Dry Run
 
 **Input:**
 ```python
-a = [-4, -1, 0, 3, 10]
+nums = [-4, -1, 0, 3, 10]
 ```
 
 ### Step 1: Split the array
@@ -190,8 +171,6 @@ pos = [0, 9, 100]
 
 ### Step 5: Merge the arrays
 
-Compare the elements using two pointers:
-
 ```text
 1 vs 0    → take 0
 1 vs 9    → take 1
@@ -206,8 +185,6 @@ Remaining → take 100
 [0, 1, 9, 16, 100]
 ```
 
----
-
 ## Complexity Analysis
 
 Let `n` be the number of elements in the input array.
@@ -221,24 +198,124 @@ Let `n` be the number of elements in the input array.
 | **Total Time Complexity** | **O(n)** |
 | **Space Complexity** | **O(n)** |
 
-The algorithm uses additional arrays to store the negative numbers, non-negative numbers, and final result.
+---
+
+# Approach 2: Two Pointers from Both Ends
+
+This approach uses two pointers to find the largest square in each iteration.
+
+Since the input array is sorted, the element with the largest absolute value must be at either the leftmost or rightmost position.
+
+Instead of filling the result array from left to right, we fill it from **right to left**.
+
+## Algorithm
+
+1. Find the length of the input array and create a result array of the same size.
+
+2. Initialize three pointers:
+   - `left = 0` — points to the first element.
+   - `right = n - 1` — points to the last element.
+   - `position = n - 1` — points to the last position of the result array.
+
+3. While `left <= right`:
+   - Calculate the square of the left element.
+   - Calculate the square of the right element.
+
+4. Compare the two squares:
+   - If the left square is greater, place it at `result[position]` and move `left` forward.
+   - Otherwise, place the right square at `result[position]` and move `right` backward.
+
+5. Decrease `position` after placing each square.
+
+6. Continue until all elements are processed.
+
+7. Return the result array.
+
+## Python Solution
+
+```python
+class Solution:
+    def sortedSquares(self, nums: list[int]) -> list[int]:
+        n = len(nums)
+        result = [0] * n
+
+        left = 0
+        right = n - 1
+        position = n - 1
+
+        while left <= right:
+            left_square = nums[left] ** 2
+            right_square = nums[right] ** 2
+
+            if left_square > right_square:
+                result[position] = left_square
+                left += 1
+            else:
+                result[position] = right_square
+                right -= 1
+
+            position -= 1
+
+        return result
+```
+
+## Dry Run
+
+**Input:**
+```python
+nums = [-4, -1, 0, 3, 10]
+```
+
+Initially:
+
+```python
+left = 0
+right = 4
+position = 4
+result = [0, 0, 0, 0, 0]
+```
+
+| Iteration | Left Square | Right Square | Placed Value | Result |
+|---|---:|---:|---:|---|
+| 1 | 16 | 100 | 100 | `[0,0,0,0,100]` |
+| 2 | 16 | 9 | 16 | `[0,0,0,16,100]` |
+| 3 | 1 | 9 | 9 | `[0,0,9,16,100]` |
+| 4 | 1 | 0 | 1 | `[0,1,9,16,100]` |
+| 5 | 0 | 0 | 0 | `[0,1,9,16,100]` |
+
+**Final result:**
+
+```python
+[0, 1, 9, 16, 100]
+```
+
+## Complexity Analysis
+
+Let `n` be the number of elements in the input array.
+
+| Complexity | Explanation |
+|---|---|
+| **Time: O(n)** | Each element is processed once. |
+| **Space: O(n)** | A separate result array of size `n` is created. |
 
 ---
 
-## Key Concepts
+# Approach Comparison
 
-- Array traversal
-- Array splitting
-- Two pointers
-- Reversing an array
-- Merging two sorted arrays
-- Time and space complexity
-
----
+| Feature | Approach 1: Split and Merge | Approach 2: Two Pointers |
+|---|---|---|
+| Main technique | Array splitting and merging | Two pointers |
+| Extra arrays | `neg`, `pos`, `result` | `result` only |
+| Time Complexity | O(n) | O(n) |
+| Space Complexity | O(n) | O(n) |
+| Implementation | More steps | Simpler and more efficient |
+| Main concept | Merge two sorted arrays | Place the largest square first |
 
 ## Learning Note
 
-This solution demonstrates how a sorted array can be divided into two parts, transformed independently, and merged efficiently.
+Both approaches solve the problem in **O(n) time**.
 
-The approach takes **O(n) time**, avoiding the O(n log n) time required by sorting the squared values afterward.
+The first approach helps practice array splitting, reversing, and merging sorted arrays.
+
+The second approach is more space-efficient because it uses only one additional result array. It is a good example of how the two-pointer technique can eliminate unnecessary intermediate arrays.
 
