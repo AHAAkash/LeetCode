@@ -4,10 +4,10 @@ class Solution:
         nums.sort()
         n = len(nums)
 
-        max_diff = float("inf")
-        closest_sum = 0
+        closest_sum = nums[0] + nums[1] + nums[2]
 
         for i in range(n - 2):
+            # Skip duplicate values for the first pointer
             if i > 0 and nums[i] == nums[i - 1]:
                 continue
 
@@ -17,12 +17,11 @@ class Solution:
             while left < right:
                 current_sum = nums[i] + nums[left] + nums[right]
 
-                diff = abs(current_sum - target)
-
-                if diff < max_diff:
-                    max_diff = diff
+                # Update the closest sum
+                if abs(current_sum - target) < abs(closest_sum - target):
                     closest_sum = current_sum
 
+                # Move pointers
                 if current_sum < target:
                     left += 1
 
